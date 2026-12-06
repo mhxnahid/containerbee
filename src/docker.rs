@@ -223,7 +223,7 @@ pub fn containers() -> Result<Vec<Container>, String> {
             }
         })
         .collect();
-    v.sort_by(|a, b| (!a.running(), &a.name).cmp(&(!b.running(), &b.name)));
+    v.sort_by(|a, b| a.name.cmp(&b.name));
     Ok(v)
 }
 

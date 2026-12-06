@@ -178,6 +178,41 @@ fn label_of(cs: &[Container]) -> String {
     }
 }
 
+pub fn image_users(app: &App) -> HashMap<String, Vec<String>> {
+    let mut m: HashMap<String, Vec<String>> = HashMap::new();
+    for c in &app.containers {
+        m.entry(c.image.clone()).or_default().push(c.name.clone());
+    }
+    m
+}
+
+pub fn users_of<'a>(users: &'a HashMap<String, Vec<String>>, img: &Image) -> Vec<&'a String> {
+    let mut v = Vec::new();
+    for k in [img.reference(), format!("{}:{}", img.repo, img.tag), img.id.clone()] {
+        if let Some(u) = users.get(&k) {
+            v.extend(u.iter());
+        }
+    }
+    if img.tag == "latest" {
+        if let Some(u) = users.get(&img.repo) {
+            v.extend(u.iter());
+        }
+    }
+    v.sort();
+    v.dedup();
+    v
+}
+
+pub fn volume_users(app: &App) -> HashMap<String, Vec<String>> {
+    let mut m: HashMap<String, Vec<String>> = HashMap::new();
+    for c in &app.containers {
+        for v in c.mounts.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+            m.entry(v.to_string()).or_default().push(c.name.clone());
+        }
+    }
+    m
+}
+
 impl App {
     pub fn new(tx: Sender<Msg>, refresh: Sender<()>) -> Self {
         App {
@@ -295,10 +330,16 @@ impl App {
     }
 
     pub fn image_rows(&self) -> Vec<usize> {
-        Self::simple_rows(&self.images, &self.filter[1], |i| format!("{} {} {}", i.repo, i.tag, i.id))
+        let mut idx = Self::simple_rows(&self.images, &self.filter[1], |i| format!("{} {} {}", i.repo, i.tag, i.id));
+        let users = image_users(self);
+        idx.sort_by_key(|&i| users_of(&users, &self.images[i]).is_empty());
+        idx
     }
     pub fn volume_rows(&self) -> Vec<usize> {
-        Self::simple_rows(&self.volumes, &self.filter[2], |v| format!("{} {}", v.name, v.project))
+        let mut idx = Self::simple_rows(&self.volumes, &self.filter[2], |v| format!("{} {}", v.name, v.project));
+        let users = volume_users(self);
+        idx.sort_by_key(|&i| !users.contains_key(&self.volumes[i].name));
+        idx
     }
     pub fn network_rows(&self) -> Vec<usize> {
         Self::simple_rows(&self.networks, &self.filter[3], |n| format!("{} {}", n.name, n.driver))

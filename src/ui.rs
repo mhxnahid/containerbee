@@ -6,8 +6,8 @@ use ratatui::widgets::*;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
-use crate::app::{App, CRow, Confirm, InputKind, Monitor, Tab, View, HIST_LEN};
-use crate::docker::{self, human, short_ports};
+use crate::app::{App, CRow, Confirm, InputKind, Monitor, Tab, View, HIST_LEN, image_users, users_of, volume_users};
+use crate::docker::{human, short_ports};
 use crate::files::Files;
 use crate::pager::Pager;
 use crate::tree::{Change, Kind};
@@ -374,31 +374,6 @@ fn containers(f: &mut Frame, area: Rect, app: &mut App) {
     );
 }
 
-fn image_users(app: &App) -> HashMap<String, Vec<String>> {
-    let mut m: HashMap<String, Vec<String>> = HashMap::new();
-    for c in &app.containers {
-        m.entry(c.image.clone()).or_default().push(c.name.clone());
-    }
-    m
-}
-
-fn users_of<'a>(users: &'a HashMap<String, Vec<String>>, img: &docker::Image) -> Vec<&'a String> {
-    let mut v = Vec::new();
-    for k in [img.reference(), format!("{}:{}", img.repo, img.tag), img.id.clone()] {
-        if let Some(u) = users.get(&k) {
-            v.extend(u.iter());
-        }
-    }
-    if img.tag == "latest" {
-        if let Some(u) = users.get(&img.repo) {
-            v.extend(u.iter());
-        }
-    }
-    v.sort();
-    v.dedup();
-    v
-}
-
 fn images(f: &mut Frame, area: Rect, app: &mut App) {
     let rows = app.image_rows();
     let users = image_users(app);
@@ -437,16 +412,6 @@ fn images(f: &mut Frame, area: Rect, app: &mut App) {
         ],
         blk,
     );
-}
-
-fn volume_users(app: &App) -> HashMap<String, Vec<String>> {
-    let mut m: HashMap<String, Vec<String>> = HashMap::new();
-    for c in &app.containers {
-        for v in c.mounts.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-            m.entry(v.to_string()).or_default().push(c.name.clone());
-        }
-    }
-    m
 }
 
 fn volumes(f: &mut Frame, area: Rect, app: &mut App) {
