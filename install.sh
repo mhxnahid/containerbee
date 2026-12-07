@@ -1,9 +1,9 @@
 #!/bin/sh
 # Installs the latest containerbee release. Usage:
-#   curl -fsSL https://raw.githubusercontent.com/mhxnahid/cotainerbee/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/mhxnahid/containerbee/main/install.sh | sh
 set -eu
 
-REPO="mhxnahid/cotainerbee"
+REPO="mhxnahid/containerbee"
 BIN="containerbee"
 DIR="${CONTAINERBEE_INSTALL_DIR:-}"
 

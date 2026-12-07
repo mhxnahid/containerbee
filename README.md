@@ -7,17 +7,17 @@ A fast Docker TUI for the terminal. One ~1.5 MB binary, about 5 MB of RAM, no da
 macOS and Linux:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/mhxnahid/cotainerbee/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/mhxnahid/containerbee/main/install.sh | sh
 ```
 
 Installs to `/usr/local/bin` when writable, otherwise `~/.local/bin`. Set `CONTAINERBEE_INSTALL_DIR` to choose.
 
-Windows and manual downloads: grab an archive from the [latest release](https://github.com/mhxnahid/cotainerbee/releases/latest) and put the binary on your `PATH`.
+Windows and manual downloads: grab an archive from the [latest release](https://github.com/mhxnahid/containerbee/releases/latest) and put the binary on your `PATH`.
 
 From source (needs Rust):
 
 ```sh
-cargo install --git https://github.com/mhxnahid/cotainerbee
+cargo install --git https://github.com/mhxnahid/containerbee
 ```
 
 Then run `containerbee`. Press `?` anywhere for the keys that apply to the current screen.
